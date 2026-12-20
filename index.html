@@ -1162,6 +1162,74 @@
                 }
             });
         }
+
+        // --- 7. ALL STORIES GALLERY MODAL ---
+        function openAllStoriesModal() {
+            const modal = document.getElementById('all-stories-modal');
+            const grid = document.getElementById('all-stories-grid');
+            grid.innerHTML = '';
+
+            shopState.stories.forEach((story, idx) => {
+                const thumb = story.slips.length > 0 ? story.slips[0].url : story.cover;
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-2xl p-3 border border-[#A88AED]/30 shadow-2xs cursor-pointer hover:border-[#A88AED] transition flex flex-col items-center text-center";
+                card.onclick = () => {
+                    closeAllStoriesModal();
+                    openStoryViewer(idx);
+                };
+                card.innerHTML = `
+                    <div class="w-16 h-16 rounded-full story-ring-pastel mb-2">
+                        <img src="${thumb}" onerror="this.src='https://placehold.co/200x200/FFFEEC/A88AED?text=SLIP'" class="w-full h-full rounded-full object-cover bg-[#FFFEEC] p-0.5">
+                    </div>
+                    <p class="text-xs font-bold text-[#4A3A6B] line-clamp-1">${story.title}</p>
+                    <span class="text-[10px] text-[#5A4296] bg-[#A88AED]/15 px-2 py-0.5 rounded-full mt-1">${story.slips.length} / ${MAX_SLIPS_PER_STORY} รูป</span>
+                `;
+                grid.appendChild(card);
+            });
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAllStoriesModal() {
+            const modal = document.getElementById('all-stories-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // --- 8. ADMIN SETTINGS PANEL LOGIC ---
+        function openAdminModal(defaultTab = 'profile') {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (isAdminUnlocked) {
+                showAdminDashboard(defaultTab);
+            } else {
+                document.getElementById('admin-lock-screen').classList.remove('hidden');
+                document.getElementById('admin-dashboard').classList.add('hidden');
+                document.getElementById('admin-pin-input').value = '';
+                setTimeout(() => document.getElementById('admin-pin-input').focus(), 100);
+            }
+        }
+
+        function closeAdminModal() {
+            const modal = document.getElementById('admin-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function unlockAdmin() {
+            const pin = document.getElementById('admin-pin-input').value.trim();
+            if (pin === ADMIN_PIN) {
+                isAdminUnlocked = true;
+                showAdminDashboard('profile');
+                showToast("เข้าสู่ระบบแอดมินสำเร็จ 🔓");
+            } else {
+                showToast("รหัสผ่านไม่ถูกต้อง", "error");
+            }
+        }
+
         function showAdminDashboard(tab) {
             document.getElementById('admin-lock-screen').classList.add('hidden');
             document.getElementById('admin-dashboard').classList.remove('hidden');
@@ -1194,6 +1262,68 @@
                 badge.className = "text-[10px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full font-medium";
             }
         }
+
+        function updateAdminMusicBadge() {
+            const badge = document.getElementById('admin-music-type-badge');
+            if (!badge) return;
+            const url = document.getElementById('admin-music-url').value.trim();
+            if (extractYouTubeId(url)) {
+                badge.textContent = "ลิงก์ YouTube ✓";
+                badge.className = "text-[10px] bg-red-50 text-red-600 border border-red-200 px-2 py-0.5 rounded-full font-medium";
+            } else if (url) {
+                badge.textContent = "ไฟล์/ลิงก์ MP3 ✓";
+                badge.className = "text-[10px] bg-[#A88AED]/20 text-[#5A4296] px-2 py-0.5 rounded-full font-medium";
+            } else {
+                badge.textContent = "เสียงดนตรีเริ่มต้น";
+                badge.className = "text-[10px] bg-[#A88AED]/15 text-[#5A4296] px-2 py-0.5 rounded-full font-medium";
+            }
+        }
+
+        function handleAdminAudioUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('admin-music-url').value = e.target.result;
+                updateAdminMusicBadge();
+                showToast("โหลดไฟล์เพลงเรียบร้อย กด 'บันทึกการตั้งค่า' ด้านล่าง");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearAdminMusic() {
+            document.getElementById('admin-music-url').value = '';
+            updateAdminMusicBadge();
+            showToast("ล้างลิงก์เพลงแล้ว กด 'บันทึกการตั้งค่า' เพื่อยืนยัน");
+        }
+
+        function switchAdminTab(tabName) {
+            ['profile', 'stories', 'reviews'].forEach(t => {
+                const panel = document.getElementById(`admin-tab-${t}`);
+                const btn = document.getElementById(`tab-btn-${t}`);
+                if (t === tabName) {
+                    panel.classList.remove('hidden');
+                    btn.className = "admin-tab-btn px-4 py-2.5 text-xs font-bold rounded-t-xl bg-[#FFFEEC] text-[#4A3A6B] border-t border-x border-[#A88AED]/30";
+                } else {
+                    panel.classList.add('hidden');
+                    btn.className = "admin-tab-btn px-4 py-2.5 text-xs font-medium rounded-t-xl text-[#6E5C94] hover:text-[#4A3A6B]";
+                }
+            });
+        }
+
+        function handleAdminImageUpload(event, targetType) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const base64 = e.target.result;
+                if (targetType === 'avatar') {
+                    document.getElementById('admin-avatar-url').value = base64;
+                    document.getElementById('admin-preview-avatar').src = base64;
+                } else if (targetType === 'cover') {
+                    document.getElementById('admin-cover-url').value = base64;
+                    document.getElementById('admin-preview-cover').src = base64;
+                }
                 showToast("อัปโหลดรูปตัวอย่างแล้ว กด 'บันทึกการตั้งค่า' ด้านล่าง");
             };
             reader.readAsDataURL(file);
@@ -1255,11 +1385,6 @@
                 showToast("บันทึกข้อมูลเรียบร้อย ✨");
             }
         }
-            }
-
-            renderAll();
-            showToast("บันทึกข้อมูลร้าน รูปปก โปรไฟล์ และเพลงเรียบร้อย ✨");
-        }
 
         // Admin: Story Management (Create Story + Add up to 50 slips)
         function populateAdminStorySelector() {
@@ -1278,6 +1403,35 @@
                 select.value = prevVal;
             }
             renderAdminSelectedStorySlips();
+        }
+
+        function renderAdminSelectedStorySlips() {
+            const idx = document.getElementById('admin-story-selector').value;
+            const story = shopState.stories[idx];
+            const grid = document.getElementById('admin-story-slips-grid');
+            const quotaLabel = document.getElementById('selected-story-quota');
+
+            if (!story) return;
+            quotaLabel.textContent = `${story.slips.length} / ${MAX_SLIPS_PER_STORY} รูป`;
+            grid.innerHTML = '';
+
+            if (story.slips.length === 0) {
+                grid.innerHTML = `<p class="col-span-4 text-[11px] text-stone-400 text-center py-4">ยังไม่มีรูปสลิปในสตอรี่นี้</p>`;
+                return;
+            }
+
+            story.slips.forEach((slip, sIdx) => {
+                const item = document.createElement('div');
+                item.className = "relative aspect-square rounded-xl overflow-hidden border border-[#A88AED]/30 group bg-white";
+                item.innerHTML = `
+                    <img src="${slip.url}" class="w-full h-full object-cover">
+                    <button type="button" onclick="deleteSlipFromStory(${idx}, ${sIdx})" 
+                            class="absolute top-1 right-1 w-5 h-5 rounded-full bg-red-500 text-white text-[10px] flex items-center justify-center shadow-sm hover:bg-red-600">
+                        ✕
+                    </button>
+                `;
+                grid.appendChild(item);
+            });
         }
 
         function createNewStoryCategory() {
@@ -1430,56 +1584,6 @@
             if (removed && removed.id) {
                 postToGoogleSheet({ action: "deleteStory", storyId: removed.id });
             }
-        }
-                };
-                reader.readAsDataURL(file);
-            });
-
-            event.target.value = '';
-        }
-
-        function addSlipByUrl() {
-            const urlInput = document.getElementById('admin-single-slip-url');
-            const url = urlInput.value.trim();
-            if (!url) return;
-
-            const idx = document.getElementById('admin-story-selector').value;
-            const story = shopState.stories[idx];
-            if (!story) return;
-
-            if (story.slips.length >= MAX_SLIPS_PER_STORY) {
-                showToast(`สตอรี่นี้ใส่รูปครบ ${MAX_SLIPS_PER_STORY} รูปแล้ว กรุณาสร้างสตอรี่ใหม่`, "error");
-                return;
-            }
-
-            story.slips.push({
-                url: url,
-                caption: `เครดิตสลิป ${shopState.name} 🧈`
-            });
-
-            urlInput.value = '';
-            populateAdminStorySelector();
-            renderAll();
-            showToast("เพิ่มรูปสลิปเรียบร้อย ✨");
-        }
-
-        function deleteSlipFromStory(storyIdx, slipIdx) {
-            shopState.stories[storyIdx].slips.splice(slipIdx, 1);
-            populateAdminStorySelector();
-            renderAll();
-            showToast("ลบรูปสลิปออกจากสตอรี่แล้ว");
-        }
-
-        function deleteCurrentStoryCategory() {
-            const idx = document.getElementById('admin-story-selector').value;
-            if (shopState.stories.length <= 1) {
-                showToast("ต้องมีสตอรี่อย่างน้อย 1 หมวดหมู่ค่ะ", "error");
-                return;
-            }
-            const removed = shopState.stories.splice(idx, 1);
-            populateAdminStorySelector();
-            renderAll();
-            showToast(`ลบสตอรี่ "${removed[0].title}" แล้ว`);
         }
 
         // Admin: View & Delete Reviews
