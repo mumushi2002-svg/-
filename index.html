@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>𖦹 ˖🧈英文 ᴋɪᴛᴋᴀᴛ °⋆ ଓ - รีวิว & เครดิตร้าน</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Prompt & Inter for clean Thai + Cute aesthetic -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Tone.js for cute interactive sound effects -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/tone/14.8.49/Tone.js"></script>
+
+    <style>
+        body {
+            font-family: 'Prompt', 'Inter', sans-serif;
+            background-color: #FFFEEC; /* Ivory background from palette */
+            color: #4A3A6B;
+            overflow-x: hidden;
+        }
+
+        /* Custom Scrollbar for Stories & Modals */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FFFEEC;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #A88AED;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #9271DF;
+        }
+
+        /* Instagram-style gradient ring for Story Highlights */
+        .story-ring {
+            background: linear-gradient(45deg, #A88AED, #C8B4F8, #7E5ED4);
+            padding: 2.5px;
+        }
+        .story-ring-pastel {
+            background: linear-gradient(135deg, #A88AED 0%, #D6C7FA 50%, #FFFEEC 100%);
+            padding: 3px;
+        }
+
+        /* Custom range slider matching top bar in image */
+        input[type=range] {
+            -webkit-appearance: none;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 5px;
+            cursor: pointer;
+            background: #E2D7FA;
+            border-radius: 999px;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            height: 15px;
+            width: 15px;
+            border-radius: 50%;
+            background: #A88AED;
+            cursor: pointer;
+            -webkit-appearance: none;
+            margin-top: -5px;
+            box-shadow: 0 2px 4px rgba(168, 138, 237, 0.35);
+            transition: transform 0.15s ease;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Soft floating animations */
+        @keyframes floatSlow {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-4px); }
+        }
+        .animate-float {
+            animation: floatSlow 3s ease-in-out infinite;
+        }
+
+        /* Fade in animation */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.97); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.25s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen pb-16 selection:bg-[#A88AED] selection:text-[#FFFEEC]">
+
+    <!-- Toast Notification Container (Replaces alert()) -->
+    <div id="toast-container" class="fixed top-5 left-1/2 transform -translate-x-1/2 z-[100] flex flex-col gap-2 pointer-events-none w-11/12 max-w-sm"></div>
+
+    <!-- Main Centered Container -->
+    <div class="max-w-md mx-auto px-4 pt-4">
+
+        <!-- Top Bar: Music/Sound Slider & Admin Settings Gear -->
+        <div class="flex items-center gap-2.5 mb-4">
+            <!-- Sound Bar Pill -->
+            <div class="flex-1 bg-white rounded-full px-4 py-2.5 shadow-sm border border-[#A88AED]/25 flex items-center gap-3">
+                <button id="mute-btn" onclick="toggleAudio()" class="text-[#A88AED] hover:text-[#7F5FD1] transition focus:outline-none" title="เปิด/ปิดเสียงเพลงร้าน">
+                    <i id="volume-icon" class="fa-solid fa-volume-xmark text-sm"></i>
+                </button>
+                <input id="volume-slider" type="range" min="0" max="100" value="50" oninput="changeVolume(this.value)" class="w-full">
+                <span id="music-status" class="text-[10px] text-[#A88AED] font-medium whitespace-nowrap hidden sm:inline">Bgm Off</span>
+            </div>
+
+            <!-- Admin Settings Button -->
+            <button onclick="openAdminModal()" class="w-10 h-10 bg-white rounded-full shadow-sm border border-[#A88AED]/25 flex items-center justify-center text-[#A88AED] hover:bg-[#A88AED] hover:text-[#FFFEEC] transition active:scale-95" title="ตั้งค่าแอดมิน">
+                <i class="fa-solid fa-gear text-base"></i>
+            </button>
+        </div>
+
+        <!-- Hidden Audio & YouTube Player Containers -->
+        <audio id="custom-mp3-player" loop preload="auto" class="hidden"></audio>
+        <div id="youtube-player-wrapper" class="fixed -left-[9999px] -top-[9999px] w-1 h-1 opacity-0 pointer-events-none">
+            <div id="youtube-player-container"></div>
+        </div>
+
+        <!-- Main Profile Card -->
+        <div class="bg-white rounded-[28px] shadow-sm border border-[#A88AED]/25 overflow-hidden mb-6 relative">
+            
+            <!-- Cover Photo Banner -->
+            <div class="relative h-44 w-full bg-gradient-to-b from-[#A88AED] via-[#C6B2F5] to-[#FFFEEC] overflow-hidden">
+                <img id="shop-cover-img" 
+                     src="https://images.unsplash.com/photo-1557682250-33bd709cbe85?auto=format&fit=crop&w=800&q=80" 
+                     onerror="this.src='https://placehold.co/800x350/A88AED/FFFEEC?text=Kitkat+Sweet+Banner'"
+                     alt="Cover Photo" 
+                     class="w-full h-full object-cover opacity-80 transition-all duration-300">
+                
+                <!-- Decorative Scalloped / Soft Overlay -->
+                <div class="absolute inset-0 bg-gradient-to-t from-white/50 via-transparent to-[#A88AED]/35 pointer-events-none"></div>
+                
+                <!-- Cute Floating Badge on Right -->
+                <div class="absolute top-1/2 right-4 -translate-y-1/2 bg-[#FFFEEC]/95 backdrop-blur-sm border border-[#A88AED] px-3 py-0.5 rounded-full text-xs font-semibold text-[#7A58C9] shadow-sm">
+                    butter 🧈
+                </div>
+
+                <!-- Decorative subtle text in banner -->
+                <div class="absolute top-3 left-0 right-0 text-center pointer-events-none">
+                    <span class="text-[11px] font-medium text-[#5A4296] tracking-wider bg-[#FFFEEC]/80 px-3 py-0.5 rounded-full backdrop-blur-xs">
+                        kitkat · sweet credit & review
+                    </span>
+                </div>
+            </div>
+
+            <!-- Profile Avatar Overlapping Cover -->
+            <div class="relative px-5 pb-6 text-center">
+                <div class="relative -mt-14 mb-3 inline-block">
+                    <div class="w-28 h-28 rounded-full p-1 bg-[#FFFEEC] shadow-md mx-auto">
+                        <img id="shop-avatar-img" 
+                             src="https://i.ibb.co/xS5mvqST/48-E915-D6-5-BD5-4824-87-A5-B3-B5457516-F7.png" 
+                             onerror="this.src='https://placehold.co/300x300/A88AED/FFFEEC?text=KITKAT'"
+                             alt="Shop Profile" 
+                             class="w-full h-full rounded-full object-cover border-2 border-[#A88AED]/40">
+                    </div>
+                    <!-- Online Dot -->
+                    <span class="absolute bottom-1.5 right-1.5 w-4 h-4 bg-[#A88AED] border-2 border-[#FFFEEC] rounded-full" title="พร้อมให้บริการ"></span>
+                </div>
+
+                <!-- Shop Name & Verified Pill -->
+                <div class="flex flex-wrap items-center justify-center gap-2 mb-1.5">
+                    <h1 id="display-shop-name" class="text-xl font-bold text-[#4A3A6B] tracking-tight">
+                        𖦹 ˖🧈英文 ᴋɪᴛᴋᴀᴛ °⋆ ଓ
+                    </h1>
+                    <span class="inline-flex items-center gap-1 bg-[#A88AED]/15 text-[#7A58C9] border border-[#A88AED]/40 text-[11px] font-semibold px-2.5 py-0.5 rounded-full">
+                        แท้ <i class="fa-regular fa-heart text-[10px]"></i>
+                    </span>
+                </div>
+
+                <!-- Subtitle / Bio -->
+                <p id="display-shop-bio" class="text-xs text-[#6E5C94] mb-4">
+                    ✨ ร้านค้าออนไลน์ เช็กเครดิตรีวิวจริง ส่งไว ปลอดภัย 100% 🎀
+                </p>
+
+                <!-- Primary Indigo Pill Button -->
+                <button onclick="openReviewFormModal()" class="w-full bg-[#A88AED] hover:bg-[#9371E0] text-[#FFFEEC] font-semibold text-sm py-3 px-5 rounded-full shadow-sm transition active:scale-[0.99] flex items-center justify-center gap-2 mb-2.5">
+                    <i class="fa-solid fa-circle-plus text-[#FFFEEC]"></i>
+                    <span>เขียนรีวิว / แนบสลิปเครดิต</span>
+                </button>
+
+                <!-- Secondary Ivory Outlined Pill Button -->
+                <button onclick="openAllStoriesModal()" class="w-full bg-[#FFFEEC] hover:bg-[#F4F1FA] text-[#5A4296] font-medium text-sm py-2.5 px-5 rounded-full border border-[#A88AED]/40 transition active:scale-[0.99] flex items-center justify-center gap-2 mb-3">
+                    <i class="fa-solid fa-images text-[#A88AED]"></i>
+                    <span>คลังสตอรี่สลิปทั้งหมด (<span id="total-slips-badge">0</span> รูป)</span>
+                </button>
+
+                <!-- Small Announcement Pill Button -->
+                <button onclick="showShopNotice()" class="inline-flex items-center gap-1.5 bg-[#A88AED]/15 hover:bg-[#A88AED]/25 text-[#5A4296] text-xs font-medium px-5 py-1.5 rounded-full transition border border-[#A88AED]/25">
+                    <i class="fa-solid fa-bullhorn text-[#A88AED] text-[11px]"></i>
+                    <span>ประกาศร้าน</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Section Header: Story Highlights (คลังสตอรี่สลิป) -->
+        <div class="mb-6">
+            <div class="flex items-center justify-between mb-3 px-1">
+                <div class="flex items-center gap-1.5">
+                    <span class="text-[#A88AED] text-sm">💜</span>
+                    <h2 class="text-base font-bold text-[#4A3A6B]">คลังสตอรี่สลิป & เครดิต</h2>
+                </div>
+                <button onclick="openAdminModal('stories')" class="text-xs text-[#7A58C9] hover:text-[#5A4296] font-medium bg-white px-2.5 py-1 rounded-full shadow-2xs border border-[#A88AED]/30">
+                    + เพิ่มสตอรี่
+                </button>
+            </div>
+
+            <!-- Horizontal Story Highlights Container (Instagram Style) -->
+            <div id="story-highlights-list" class="bg-white rounded-[24px] p-4 shadow-sm border border-[#A88AED]/25 flex items-center gap-4 overflow-x-auto">
+                <!-- Populated dynamically via JS -->
+            </div>
+        </div>
+
+        <!-- Section Header: Customer Reviews -->
+        <div class="mb-3 px-1 flex items-center justify-between">
+            <div class="flex items-center gap-1.5">
+                <span class="text-sm">🧈</span>
+                <h2 class="text-base font-bold text-[#4A3A6B]">รีวิวจากลูกค้าจริง (<span id="review-count-label">0</span>)</h2>
+            </div>
+            <div class="text-xs text-[#5A4296] bg-white px-2.5 py-1 rounded-full border border-[#A88AED]/30">
+                ⭐ 5.0 / 5.0
+            </div>
+        </div>
+
+        <!-- Search & Filter Bar -->
+        <div class="relative mb-4">
+            <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-[#A88AED] text-sm"></i>
+            <input type="text" id="review-search-input" oninput="renderReviews()" placeholder="ค้นหารีวิว ชื่อลูกค้า หรือสินค้าที่สั่ง..." 
+                   class="w-full bg-white rounded-full py-3 pl-11 pr-4 text-sm text-[#4A3A6B] placeholder-[#9D8EC2] shadow-sm border border-[#A88AED]/25 focus:outline-none focus:ring-2 focus:ring-[#A88AED]/50 transition">
+        </div>
+
+        <!-- Reviews Feed List -->
+        <div id="reviews-list" class="space-y-4">
+            <!-- Populated dynamically via JS -->
+        </div>
+
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 1: STORY VIEWER (Full Screen Viewer) -->
+    <!-- ========================================== -->
+    <div id="story-viewer-modal" class="fixed inset-0 bg-black/90 z-50 hidden flex-col items-center justify-center p-3 sm:p-6 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-[#272038] rounded-[28px] overflow-hidden shadow-2xl relative flex flex-col h-[82vh] max-h-[720px] border border-[#A88AED]/30">
+            
+            <!-- Progress Bars at Top -->
+            <div id="story-progress-bars" class="flex gap-1 p-3 pb-1 z-20"></div>
+
+            <!-- Story Header -->
+            <div class="flex items-center justify-between px-4 py-2 z-20 text-[#FFFEEC]">
+                <div class="flex items-center gap-2.5">
+                    <img id="viewer-story-cover" src="" class="w-8 h-8 rounded-full object-cover border border-[#A88AED]">
+                    <div>
+                        <p id="viewer-story-title" class="text-xs font-semibold leading-tight">ชื่อสตอรี่</p>
+                        <p id="viewer-story-counter" class="text-[10px] text-[#D6C7FA]">1 / 10 (สูงสุด 50 รูป)</p>
+                    </div>
+                </div>
+                <button onclick="closeStoryViewer()" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center text-[#FFFEEC] transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Main Slip Image Display -->
+            <div class="flex-1 relative flex items-center justify-center bg-black overflow-hidden select-none">
+                <img id="viewer-slip-img" src="" alt="Slip Image" class="max-h-full max-w-full object-contain transition-opacity duration-200">
+                
+                <!-- Left / Right Invisible Tap Zones for Easy Navigation -->
+                <div onclick="prevStorySlide()" class="absolute inset-y-0 left-0 w-1/3 cursor-pointer z-10" title="รูปก่อนหน้า"></div>
+                <div onclick="nextStorySlide()" class="absolute inset-y-0 right-0 w-2/3 cursor-pointer z-10" title="รูปถัดไป"></div>
+
+                <!-- Navigation Arrows for Desktop -->
+                <button onclick="prevStorySlide()" class="hidden sm:flex absolute left-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#A88AED]/70 text-[#FFFEEC] items-center justify-center hover:bg-[#A88AED] z-20">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+                <button onclick="nextStorySlide()" class="hidden sm:flex absolute right-2 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-[#A88AED]/70 text-[#FFFEEC] items-center justify-center hover:bg-[#A88AED] z-20">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </div>
+
+            <!-- Bottom Caption Bar -->
+            <div class="p-4 bg-gradient-to-t from-black/90 via-black/60 to-transparent text-[#FFFEEC] text-center z-20">
+                <p id="viewer-slip-caption" class="text-xs text-[#FFFEEC] font-medium">สลิปโอนเงิน & เครดิตลูกค้า 𖦹 ˖🧈英文 ᴋɪᴛᴋᴀᴛ °⋆ ଓ</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 2: CUSTOMER WRITE REVIEW MODAL       -->
+    <!-- ========================================== -->
+    <div id="review-form-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-[#FFFEEC] rounded-[28px] w-full max-w-md p-6 shadow-xl animate-fade-in max-h-[90vh] overflow-y-auto border border-[#A88AED]/30">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-bold text-[#4A3A6B] flex items-center gap-2">
+                    <span>✍️ เขียนรีวิวให้ร้าน</span>
+                </h3>
+                <button onclick="closeReviewFormModal()" class="w-8 h-8 rounded-full bg-white hover:bg-[#A88AED]/15 flex items-center justify-center text-[#5A4296]">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <form onsubmit="submitNewReview(event)" class="space-y-3.5">
+                <div>
+                    <label class="block text-xs font-semibold text-[#4A3A6B] mb-1">ชื่อลูกค้า / นามแฝง *</label>
+                    <input type="text" id="rev-customer-name" required placeholder="เช่น น้องมิ้นท์, คุณบีม..." 
+                           class="w-full bg-white rounded-2xl border border-[#A88AED]/35 px-4 py-2.5 text-sm focus:outline-none focus:border-[#A88AED]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#4A3A6B] mb-1">รายการที่สั่งซื้อ / บริการ *</label>
+                    <input type="text" id="rev-item-name" required placeholder="เช่น เติมเกม, แอพพรีเมียม, สินค้าแฟชั่น..." 
+                           class="w-full bg-white rounded-2xl border border-[#A88AED]/35 px-4 py-2.5 text-sm focus:outline-none focus:border-[#A88AED]">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#4A3A6B] mb-1">คะแนนความพึงพอใจ</label>
+                    <div class="flex gap-2" id="star-rating-selector">
+                        <button type="button" onclick="setRating(5)" class="star-btn flex-1 py-2 rounded-xl border border-[#A88AED] bg-[#A88AED]/15 text-xs font-bold text-[#5A4296]">⭐⭐⭐⭐⭐ (5)</button>
+                        <button type="button" onclick="setRating(4)" class="star-btn flex-1 py-2 rounded-xl border border-[#A88AED]/30 bg-white text-xs font-medium text-[#6E5C94]">⭐⭐⭐⭐ (4)</button>
+                    </div>
+                    <input type="hidden" id="rev-rating" value="5">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#4A3A6B] mb-1">ข้อความรีวิว *</label>
+                    <textarea id="rev-comment" rows="3" required placeholder="รีวิวความประทับใจได้เลยค่า แอดมินตอบไวมาก..." 
+                              class="w-full bg-white rounded-2xl border border-[#A88AED]/35 px-4 py-2.5 text-sm focus:outline-none focus:border-[#A88AED]"></textarea>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-[#4A3A6B] mb-1">แนบรูปสลิป / รูปสินค้า (ถ้ามี)</label>
+                    <div class="flex flex-col gap-2">
+                        <label class="cursor-pointer flex items-center justify-center gap-2 border-2 border-dashed border-[#A88AED]/50 hover:border-[#A88AED] bg-white rounded-2xl py-3 px-4 text-xs text-[#7A58C9] font-medium transition">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                            <span>เลือกรูปภาพจากเครื่อง</span>
+                            <input type="file" id="rev-image-file" accept="image/*" onchange="previewReviewUpload(event)" class="hidden">
+                        </label>
+                        <input type="url" id="rev-image-url" placeholder="หรือวางลิงก์รูปภาพ (URL)..." 
+                               class="w-full bg-white rounded-xl border border-[#A88AED]/35 px-3 py-2 text-xs focus:outline-none focus:border-[#A88AED]">
+                    </div>
+                    <div id="rev-preview-box" class="hidden mt-2 relative w-24 h-24 rounded-xl overflow-hidden border border-[#A88AED]/40">
+                        <img id="rev-preview-img" src="" class="w-full h-full object-cover">
+                        <button type="button" onclick="clearReviewImage()" class="absolute top-1 right-1 bg-black/60 text-white rounded-full w-5 h-5 text-[10px] flex items-center justify-center">✕</button>
+                    </div>
+                </div>
+
+                <button type="submit" class="w-full bg-[#A88AED] hover:bg-[#9371E0] text-[#FFFEEC] font-semibold py-3 rounded-full text-sm shadow-sm transition mt-2">
+                    ส่งรีวิว & บันทึกเครดิต ✨
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 3: ALL STORIES GRID GALLERY          -->
+    <!-- ========================================== -->
+    <div id="all-stories-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-[#FFFEEC] rounded-[28px] w-full max-w-md p-6 shadow-xl animate-fade-in max-h-[85vh] flex flex-col border border-[#A88AED]/30">
+            <div class="flex items-center justify-between mb-4">
+                <div>
+                    <h3 class="text-lg font-bold text-[#4A3A6B]">📸 คลังสตอรี่สลิปทั้งหมด</h3>
+                    <p class="text-xs text-[#6E5C94]">กดที่หมวดหมู่สตอรี่เพื่อเปิดดูสลิปได้เลย</p>
+                </div>
+                <button onclick="closeAllStoriesModal()" class="w-8 h-8 rounded-full bg-white hover:bg-[#A88AED]/15 flex items-center justify-center text-[#5A4296]">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div id="all-stories-grid" class="grid grid-cols-2 gap-3 overflow-y-auto pr-1">
+                <!-- Populated dynamically -->
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 4: ADMIN SETTINGS PANEL              -->
+    <!-- ========================================== -->
+    <div id="admin-modal" class="fixed inset-0 bg-black/60 z-50 hidden items-center justify-center p-3 sm:p-4 backdrop-blur-xs">
+        <div class="bg-[#FFFEEC] rounded-[28px] w-full max-w-lg shadow-2xl overflow-hidden flex flex-col max-h-[90vh] animate-fade-in border border-[#A88AED]/40">
+            
+            <!-- Admin Header -->
+            <div class="bg-[#A88AED] text-[#FFFEEC] px-6 py-4 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-full bg-[#FFFEEC]/20 flex items-center justify-center text-[#FFFEEC]">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-base">หน้าตั้งค่าแอดมิน (Admin Panel)</h3>
+                        <p class="text-[11px] text-[#FFFEEC]/90">จัดการโปรไฟล์ คลังสตอรี่สลิป และลบรีวิว</p>
+                    </div>
+                </div>
+                <button onclick="closeAdminModal()" class="w-8 h-8 rounded-full bg-[#FFFEEC]/15 hover:bg-[#FFFEEC]/25 flex items-center justify-center text-[#FFFEEC] transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <!-- Admin Lock Screen -->
+            <div id="admin-lock-screen" class="p-8 text-center">
+                <div class="w-16 h-16 bg-[#A88AED]/15 text-[#A88AED] rounded-full flex items-center justify-center mx-auto mb-4 text-2xl">
+                    <i class="fa-solid fa-lock"></i>
+                </div>
+                <h4 class="font-bold text-base text-[#4A3A6B] mb-1">เข้าสู่ระบบหลังบ้านแอดมิน</h4>
+                <p class="text-xs text-[#6E5C94] mb-4">กรุณากรอกรหัสผ่านแอดมินเพื่อเข้าตั้งค่าร้าน</p>
+                <div class="max-w-xs mx-auto flex gap-2">
+                    <input type="password" id="admin-pin-input" placeholder="กรอกรหัสผ่าน" 
+                           onkeydown="if(event.key==='Enter') unlockAdmin()"
+                           class="flex-1 bg-white rounded-full border border-[#A88AED]/40 px-4 py-2.5 text-center text-sm focus:outline-none focus:border-[#A88AED]">
+                    <button onclick="unlockAdmin()" class="bg-[#A88AED] hover:bg-[#9371E0] text-[#FFFEEC] px-5 py-2.5 rounded-full text-sm font-medium transition">
+                        ยืนยัน
+                    </button>
+                </div>
+            </div>
+
+            <!-- Admin Unlocked Content -->
+            <div id="admin-dashboard" class="hidden flex-1 flex flex-col overflow-hidden">
+                <!-- Admin Navigation Tabs -->
+                <div class="flex border-b border-[#A88AED]/25 bg-white/60 px-4 pt-2 gap-2">
+                    <button onclick="switchAdminTab('profile')" id="tab-btn-profile" class="admin-tab-btn px-4 py-2.5 text-xs font-bold rounded-t-xl bg-[#FFFEEC] text-[#4A3A6B] border-t border-x border-[#A88AED]/30">
+                        🖼️ รูปปก & โปรไฟล์
+                    </button>
+                    <button onclick="switchAdminTab('stories')" id="tab-btn-stories" class="admin-tab-btn px-4 py-2.5 text-xs font-medium rounded-t-xl text-[#6E5C94] hover:text-[#4A3A6B]">
+                        📸 คลังสตอรี่ (สูงสุด 50)
+                    </button>
+                    <button onclick="switchAdminTab('reviews')" id="tab-btn-reviews" class="admin-tab-btn px-4 py-2.5 text-xs font-medium rounded-t-xl text-[#6E5C94] hover:text-[#4A3A6B]">
+                        💬 จัดการรีวิว (<span id="admin-rev-count">0</span>)
+                    </button>
+                </div>
+
+                <!-- Tab Body Container -->
+                <div class="p-5 overflow-y-auto flex-1 space-y-5">
+                    
+                    <!-- TAB 1: EDIT COVER & PROFILE -->
+                    <div id="admin-tab-profile" class="space-y-4">
+                        <div>
+                            <label class="block text-xs font-bold text-[#4A3A6B] mb-1">ชื่อร้าน</label>
+                            <input type="text" id="admin-shop-name" class="w-full bg-white rounded-xl border border-[#A88AED]/35 px-3.5 py-2 text-sm">
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-[#4A3A6B] mb-1">คำอธิบายร้าน (Bio)</label>
+                            <input type="text" id="admin-shop-bio" class="w-full bg-white rounded-xl border border-[#A88AED]/35 px-3.5 py-2 text-sm">
+                        </div>
+
+                        <!-- Edit Profile Picture -->
+                        <div class="p-3.5 bg-white rounded-2xl border border-[#A88AED]/30 space-y-2">
+                            <label class="block text-xs font-bold text-[#4A3A6B]">เปลี่ยนรูปโปรไฟล์ร้าน</label>
+                            <div class="flex items-center gap-3">
+                                <img id="admin-preview-avatar" src="" class="w-14 h-14 rounded-full object-cover border-2 border-[#A88AED]/40 shadow-xs">
+                                <div class="flex-1 space-y-1.5">
+                                    <label class="cursor-pointer inline-flex items-center gap-1.5 bg-[#FFFEEC] border border-[#A88AED]/40 hover:bg-[#A88AED]/15 text-[#5A4296] px-3 py-1.5 rounded-full text-xs font-medium">
+                                        <i class="fa-solid fa-image text-[#A88AED]"></i> อัปโหลดรูปโปรไฟล์ใหม่
+                                        <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'avatar')" class="hidden">
+                                    </label>
+                                    <input type="url" id="admin-avatar-url" placeholder="หรือวาง URL รูปโปรไฟล์..." oninput="document.getElementById('admin-preview-avatar').src=this.value" class="w-full rounded-lg border border-[#A88AED]/30 px-2.5 py-1 text-xs bg-[#FFFEEC]/60">
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Edit Cover Picture -->
+                        <div class="p-3.5 bg-white rounded-2xl border border-[#A88AED]/30 space-y-2">
+                            <label class="block text-xs font-bold text-[#4A3A6B]">เปลี่ยนรูปปกร้าน (Cover Banner)</label>
+                            <img id="admin-preview-cover" src="" class="w-full h-24 rounded-xl object-cover border border-[#A88AED]/30 shadow-xs">
+                            <div class="flex flex-col sm:flex-row gap-2">
+                                <label class="cursor-pointer inline-flex items-center justify-center gap-1.5 bg-[#FFFEEC] border border-[#A88AED]/40 hover:bg-[#A88AED]/15 text-[#5A4296] px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap">
+                                    <i class="fa-solid fa-panorama text-[#A88AED]"></i> อัปโหลดรูปปกใหม่
+                                    <input type="file" accept="image/*" onchange="handleAdminImageUpload(event, 'cover')" class="hidden">
+                                </label>
+                                <input type="url" id="admin-cover-url" placeholder="หรือวาง URL รูปปก..." oninput="document.getElementById('admin-preview-cover').src=this.value" class="flex-1 rounded-lg border border-[#A88AED]/30 px-2.5 py-1 text-xs bg-[#FFFEEC]/60">
+                            </div>
+                        </div>
+
+                        <!-- Background Music Settings (YouTube or MP3) -->
+                        <div class="p-3.5 bg-white rounded-2xl border border-[#A88AED]/30 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold text-[#4A3A6B] flex items-center gap-1.5">
+                                    <i class="fa-solid fa-music text-[#A88AED]"></i> ตั้งค่าเพลงประจำร้าน (YouTube / MP3)
+                                </label>
+                                <span id="admin-music-type-badge" class="text-[10px] bg-[#A88AED]/15 text-[#5A4296] px-2 py-0.5 rounded-full font-medium">เสียงดนตรีเริ่มต้น</span>
+                            </div>
+                            <input type="url" id="admin-music-url" placeholder="วางลิงก์ YouTube (เช่น https://youtu.be/...) หรือลิงก์ไฟล์ .mp3" 
+                                   class="w-full rounded-xl border border-[#A88AED]/35 px-3 py-2 text-xs bg-[#FFFEEC]/60 focus:outline-none focus:border-[#A88AED]">
+                            <div class="flex flex-wrap items-center justify-between gap-2">
+                                <label class="cursor-pointer inline-flex items-center gap-1.5 bg-[#FFFEEC] border border-[#A88AED]/40 hover:bg-[#A88AED]/15 text-[#5A4296] px-3 py-1.5 rounded-full text-xs font-medium">
+                                    <i class="fa-solid fa-file-audio text-[#A88AED]"></i> หรืออัปโหลดไฟล์ MP3 จากเครื่อง
+                                    <input type="file" accept="audio/*" onchange="handleAdminAudioUpload(event)" class="hidden">
+                                </label>
+                                <button type="button" onclick="clearAdminMusic()" class="text-[11px] text-[#6E5C94] hover:text-red-500 underline">
+                                    รีเซ็ตเป็นเสียงดนตรีเริ่มต้น
+                                </button>
+                            </div>
+                            <p class="text-[10px] text-[#6E5C94]">* เมื่อบันทึกแล้ว สามารถกดปุ่มลำโพงด้านบนสุดของเว็บเพื่อเล่น/หยุดเพลงและปรับระดับเสียงได้ทันที</p>
+                        </div>
+
+                        <!-- Google Apps Script & Google Sheets Connection -->
+                        <div class="p-3.5 bg-white rounded-2xl border border-[#A88AED]/30 space-y-2">
+                            <div class="flex items-center justify-between">
+                                <label class="block text-xs font-bold text-[#4A3A6B] flex items-center gap-1.5">
+                                    <i class="fa-solid fa-table text-[#A88AED]"></i> เชื่อมต่อ Google Sheets (Apps Script URL)
+                                </label>
+                                <span id="sheet-sync-status" class="text-[10px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full font-medium">โหมดในเครื่อง</span>
+                            </div>
+                            <input type="url" id="admin-script-url" placeholder="วางลิงก์ Web App URL จาก Google Apps Script (https://script.google.com/macros/s/.../exec)" 
+                                   class="w-full rounded-xl border border-[#A88AED]/35 px-3 py-2 text-xs bg-[#FFFEEC]/60 focus:outline-none focus:border-[#A88AED]">
+                            <div class="flex items-center justify-between">
+                                <p class="text-[10px] text-[#6E5C94]">* เมื่อใส่ลิงก์แล้ว ข้อมูลรีวิว สตอรี่สลิป และโปรไฟล์จะถูกบันทึกลง Google Sheet อัตโนมัติ</p>
+                                <button type="button" onclick="syncFromGoogleSheet(true)" class="text-[11px] text-[#7A58C9] hover:underline font-semibold whitespace-nowrap ml-2">
+                                    <i class="fa-solid fa-rotate"></i> ซิงค์ข้อมูล
+                                </button>
+                            </div>
+                        </div>
+
+                        <button onclick="saveAdminProfile()" class="w-full bg-[#A88AED] hover:bg-[#9371E0] text-[#FFFEEC] font-semibold py-3 rounded-full text-sm shadow-sm transition">
+                            💾 บันทึกการตั้งค่าโปรไฟล์ เพลง & ชีต
+                        </button>
+                    </div>
+
+                    <!-- TAB 2: MANAGE STORIES & SLIPS (MAX 50 IMAGES PER STORY) -->
+                    <div id="admin-tab-stories" class="hidden space-y-5">
+                        
+                        <!-- Create New Story Highlight Box -->
+                        <div class="bg-white p-4 rounded-2xl border border-[#A88AED]/30 space-y-3">
+                            <h4 class="text-xs font-bold text-[#4A3A6B] flex items-center gap-1.5">
+                                <i class="fa-solid fa-folder-plus text-[#A88AED]"></i> สร้างสตอรี่ไฮไลท์ใหม่
+                            </h4>
+                            <div class="flex gap-2">
+                                <input type="text" id="new-story-title" placeholder="ชื่อสตอรี่ เช่น สลิปโอนเงิน, รีวิวส่งของ..." 
+                                       class="flex-1 rounded-xl border border-[#A88AED]/35 px-3 py-2 text-xs bg-[#FFFEEC]/60 focus:outline-none focus:border-[#A88AED]">
+                                <button onclick="createNewStoryCategory()" class="bg-[#A88AED] hover:bg-[#9371E0] text-[#FFFEEC] px-4 py-2 rounded-xl text-xs font-semibold transition whitespace-nowrap">
+                                    + สร้างสตอรี่
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Add Slip Images to Selected Story (Up to 50) -->
+                        <div class="bg-white p-4 rounded-2xl border border-[#A88AED]/30 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="text-xs font-bold text-[#4A3A6B]">📤 เพิ่มรูปสลิปลงในสตอรี่</h4>
+                                <span id="selected-story-quota" class="text-[11px] font-semibold text-[#5A4296] bg-[#A88AED]/15 px-2 py-0.5 rounded-full">0 / 50 รูป</span>
+                            </div>
+
+                            <div>
+                                <label class="block text-[11px] text-[#6E5C94] mb-1">เลือกสตอรี่ที่ต้องการเพิ่มรูป:</label>
+                                <select id="admin-story-selector" onchange="renderAdminSelectedStorySlips()" class="w-full rounded-xl border border-[#A88AED]/35 px-3 py-2 text-xs bg-[#FFFEEC]/60 font-medium text-[#4A3A6B]">
+                                    <!-- Populated dynamically -->
+                                </select>
+                            </div>
+
+                            <div class="space-y-2">
+                                <label class="cursor-pointer flex items-center justify-center gap-2 bg-[#FFFEEC] border-2 border-dashed border-[#A88AED]/60 hover:bg-[#A88AED]/10 text-[#5A4296] rounded-xl py-3 px-4 text-xs font-semibold transition">
+                                    <i class="fa-solid fa-images text-[#A88AED]"></i>
+                                    <span>เลือกอัปโหลดรูปสลิป (เลือกได้หลายรูปพร้อมกัน)</span>
+                                    <input type="file" id="admin-slip-multi-upload" accept="image/*" multiple onchange="handleMultiSlipUpload(event)" class="hidden">
+                                </label>
+
+                                <div class="flex gap-2">
+                                    <input type="url" id="admin-single-slip-url" placeholder="หรือวางลิงก์รูปสลิป (URL)..." class="flex-1 rounded-xl border border-[#A88AED]/35 px-3 py-2 text-xs bg-[#FFFEEC]/60">
+                                    <button onclick="addSlipByUrl()" class="bg-[#A88AED] hover:bg-[#9371E0] text-[#FFFEEC] px-3.5 py-2 rounded-xl text-xs font-medium">เพิ่มรูป</button>
+                                </div>
+                            </div>
+
+                            <!-- Preview & Delete Slips inside selected story -->
+                            <div>
+                                <p class="text-[11px] font-semibold text-[#6E5C94] mb-2">รูปสลิปในสตอรี่นี้ (กดกากบาทเพื่อลบรูป):</p>
+                                <div id="admin-story-slips-grid" class="grid grid-cols-4 gap-2 max-h-48 overflow-y-auto p-1">
+                                    <!-- Populated dynamically -->
+                                </div>
+                            </div>
+
+                            <div class="pt-2 border-t border-[#A88AED]/20 flex justify-end">
+                                <button onclick="deleteCurrentStoryCategory()" class="text-xs text-red-500 hover:text-red-700 font-medium flex items-center gap-1">
+                                    <i class="fa-solid fa-trash-can"></i> ลบหมวดหมู่สตอรี่นี้ทั้งหมด
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TAB 3: VIEW & DELETE REVIEWS -->
+                    <div id="admin-tab-reviews" class="hidden space-y-3">
+                        <div class="flex items-center justify-between">
+                            <p class="text-xs text-[#6E5C94]">ตรวจสอบรีวิวทั้งหมดและกดลบรีวิวที่ไม่ต้องการได้ทันที</p>
+                        </div>
+                        <div id="admin-reviews-list" class="space-y-2.5">
+                            <!-- Populated dynamically -->
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- MODAL 5: SHOP NOTICE MODAL                 -->
+    <!-- ========================================== -->
+    <div id="notice-modal" class="fixed inset-0 bg-black/50 z-50 hidden items-center justify-center p-4 backdrop-blur-xs">
+        <div class="bg-white rounded-[28px] w-full max-w-sm p-6 text-center shadow-xl animate-fade-in border border-[#A88AED]/30">
+            <div class="w-14 h-14 bg-[#A88AED]/15 text-[#A88AED] rounded-full flex items-center justify-center mx-auto mb-3 text-xl animate-float">
+                📢
+            </div>
+            <h3 class="text-base font-bold text-[#4A3A6B] mb-2">ประกาศจากร้าน 𖦹 ˖🧈英文 ᴋɪᴛᴋᴀᴛ °⋆ ଓ</h3>
+            <p class="text-xs text-[#5A4296] leading-relaxed mb-5 bg-[#FFFEEC] p-3.5 rounded-2xl border border-[#A88AED]/25">
+                ขอบคุณลูกค้าทุกคนที่ไว้วางใจอุดหนุนร้านคิทแคทนะคะ 🧈✨<br>
+                สามารถเช็กเครดิตสลิปโอนเงินจริงได้ในคลังสตอรี่ด้านบนเลยค่า ส่งจริง ไม่โกง 100% 🎀
+            </p>
+            <button onclick="document.getElementById('notice-modal').classList.add('hidden'); document.getElementById('notice-modal').classList.remove('flex');" 
+                    class="w-full bg-[#A88AED] hover:bg-[#9371E0] text-[#FFFEEC] py-2.5 rounded-full text-xs font-semibold">
+                รับทราบค่า ♡
+            </button>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- JAVASCRIPT LOGIC & STATE MANAGEMENT        -->
+    <!-- ========================================== -->
+    <script>
+        // --- 1. INITIAL SHOP DATA & GOOGLE SHEETS CONFIG ---
+        const MAX_SLIPS_PER_STORY = 50;
+        const ADMIN_PIN = "1234";
+        let isAdminUnlocked = false;
+        
+        // สามารถใส่ Web App URL จาก Google Apps Script ตรงนี้ได้เลย หรือไปวางในหน้าตั้งค่าแอดมินก็ได้
+        let GOOGLE_SCRIPT_URL = localStorage.getItem("kitkat_gas_url") || "https://script.google.com/macros/s/AKfycbxqnVFo816GwfYNDQOsZc8VFlCri1Lnb3POH1al1udl4AMXssW8PbgETyunN7_fLvvs/exec";
+
+        let shopState = {
+            name: "𖦹 ˖🧈英文 ᴋɪᴛᴋᴀᴛ °⋆ ଓ",
+            bio: "✨ ร้านค้าออนไลน์ เช็กเครดิตรีวิวจริง ส่งไว ปลอดภัย 100% 🎀",
+            coverImg: "https://images.unsplash.com/photo-1557682250-33bd709cbe85?auto=format&fit=crop&w=800&q=80",
+            avatarImg: "https://i.ibb.co/xS5mvqST/48-E915-D6-5-BD5-4824-87-A5-B3-B5457516-F7.png",
+            musicUrl: "",
+            stories: [
+                {
+                    id: "story-1",
+                    title: "สลิปโอนเงิน 💸",
+                    cover: "https://placehold.co/300x300/FFFEEC/A88AED?text=SLIP+1",
+                    slips: [
+                        {
+                            url: "https://placehold.co/600x900/FFFEEC/A88AED?text=Transfer+Slip+%231%0A1,250+THB+-+Verified",
+                            caption: "ขอบคุณยอดโอน 1,250.- จากคุณลูกค้าค่า 🧈"
+                        },
+                        {
+                            url: "https://placehold.co/600x900/A88AED/FFFEEC?text=Transfer+Slip+%232%0A490+THB+-+Verified",
+                            caption: "ส่งงานไวภายใน 5 นาที ขอบคุณที่อุดหนุนนะคะ ✨"
+                        }
+                    ]
+                },
+                {
+                    id: "story-2",
+                    title: "รีวิวส่งของ 📦",
+                    cover: "https://placehold.co/300x300/A88AED/FFFEEC?text=DELIVERY",
+                    slips: [
+                        {
+                            url: "https://placehold.co/600x900/FFFEEC/5A4296?text=Delivery+Proof+%231%0AOrder+Completed",
+                            caption: "ได้รับของเรียบร้อย เครดิตแน่น 100% 🎀"
+                        }
+                    ]
+                }
+            ],
+            reviews: [
+                {
+                    id: "rev-1",
+                    customer: "น้องมิ้นท์ 🎀",
+                    item: "เติมเกม / แอพพรีเมียม",
+                    rating: 5,
+                    comment: "แอดมินร้านคิทแคทตอบไวมากกก โอนปุ๊บได้ปั๊บ เครดิตแน่นสุดๆ ไว้มาอุดหนุนอีกแน่นอนค่า 🧈✨",
+                    image: "",
+                    date: "2 ชั่วโมงที่แล้ว"
+                },
+                {
+                    id: "rev-2",
+                    customer: "คุณบีม 🧸",
+                    item: "สั่งสินค้าพรีออเดอร์",
+                    rating: 5,
+                    comment: "ส่งจริงไม่โกง เช็กสลิปในสตอรี่ร้านแล้วมั่นใจเลย แพ็กของน่ารักมากค่ะ",
+                    image: "",
+                    date: "เมื่อวานนี้"
+                }
+            ]
+        };
+
+        // --- 2. TOAST NOTIFICATION SYSTEM (Replaces alert()) ---
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            if (!container) return;
+            const toast = document.createElement('div');
+            const isError = type === "error";
+            toast.className = `px-4 py-3 rounded-2xl shadow-lg text-xs font-medium flex items-center gap-2 animate-fade-in border ${
+                isError 
+                    ? 'bg-red-50 text-red-700 border-red-200' 
+                    : 'bg-[#A88AED] text-[#FFFEEC] border-[#9371E0]'
+            }`;
+            toast.innerHTML = `
+                <i class="fa-solid ${isError ? 'fa-circle-exclamation text-red-500' : 'fa-circle-check text-[#FFFEEC]'}"></i>
+                <span>${message}</span>
+            `;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transition = 'opacity 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+
+        // --- 3. AMBIENT CUTE MUSIC BOX & CUSTOM YOUTUBE/MP3 PLAYER ---
+        let isPlayingAudio = false;
+        let synth = null;
+        let musicLoop = null;
+        let ytPlayer = null;
+        let ytApiReady = false;
+        let pendingYtVideoId = null;
+
+        // Load YouTube IFrame API asynchronously
+        (function loadYouTubeAPI() {
+            const tag = document.createElement('script');
+            tag.src = "https://www.youtube.com/iframe_api";
+            const firstScriptTag = document.getElementsByTagName('script')[0];
+            firstScriptTag.parentNode.insertBefore(tag, firstScriptTag);
+        })();
+
+        window.onYouTubeIframeAPIReady = function() {
+            ytApiReady = true;
+            if (pendingYtVideoId) {
+                initYouTubePlayer(pendingYtVideoId, isPlayingAudio);
+            }
+        };
+
+        function extractYouTubeId(url) {
+            if (!url) return null;
+            const regExp = /(?:youtube\.com\/(?:[^\/]+\/.+\/|(?:v|e(?:mbed)?|shorts)\/|.*[?&]v=)|youtu\.be\/)([^"&?\/\s]{11})/i;
+            const match = url.match(regExp);
+            return match ? match[1] : null;
+        }
+
+        function initYouTubePlayer(videoId, autoPlay = false) {
+            if (!ytApiReady) {
+                pendingYtVideoId = videoId;
+                return;
+            }
+            const vol = parseInt(document.getElementById('volume-slider').value);
+            if (ytPlayer && typeof ytPlayer.loadVideoById === 'function') {
+                ytPlayer.setVolume(vol);
+                if (autoPlay) {
+                    ytPlayer.loadVideoById(videoId);
+                } else {
+                    ytPlayer.cueVideoById(videoId);
+                }
+            } else {
+                ytPlayer = new YT.Player('youtube-player-container', {
+                    height: '100',
+                    width: '100',
+                    videoId: videoId,
+                    playerVars: {
+                        autoplay: autoPlay ? 1 : 0,
+                        loop: 1,
+                        playlist: videoId,
+                        controls: 0
+                    },
+                    events: {
+                        onReady: (event) => {
+                            event.target.setVolume(vol);
+                            if (autoPlay) event.target.playVideo();
+                        }
+                    }
+                });
+            }
+        }
+
+        function stopAllAudioSources() {
+            // Stop Tone.js
+            if (typeof Tone !== 'undefined' && Tone.Transport.state === 'started') {
+                Tone.Transport.pause();
+            }
+            // Stop MP3
+            const mp3 = document.getElementById('custom-mp3-player');
+            if (mp3) mp3.pause();
+            // Stop YouTube
+            if (ytPlayer && typeof ytPlayer.pauseVideo === 'function') {
+                ytPlayer.pauseVideo();
+            }
+        }
+
+        async function toggleAudio() {
+            const icon = document.getElementById('volume-icon');
+            const status = document.getElementById('music-status');
+            const vol = parseInt(document.getElementById('volume-slider').value);
+
+            if (!isPlayingAudio) {
+                const url = shopState.musicUrl.trim();
+                const ytId = extractYouTubeId(url);
+
+                if (ytId) {
+                    // Play YouTube Audio
+                    if (!ytApiReady) {
+                        showToast("กำลังโหลดเครื่องเล่น YouTube กรุณากดอีกครั้งใน 1 วินาที...", "error");
+                        return;
+                    }
+                    initYouTubePlayer(ytId, true);
+                    isPlayingAudio = true;
+                    icon.className = "fa-solid fa-volume-high text-sm text-[#A88AED]";
+                    status.textContent = "YT Playing ♪";
+                    showToast("กำลังเล่นเพลงจาก YouTube ♪");
+                } else if (url) {
+                    // Play Direct MP3 / Uploaded Audio
+                    const mp3 = document.getElementById('custom-mp3-player');
+                    if (mp3.src !== url) mp3.src = url;
+                    mp3.volume = vol / 100;
+                    try {
+                        await mp3.play();
+                        isPlayingAudio = true;
+                        icon.className = "fa-solid fa-volume-high text-sm text-[#A88AED]";
+                        status.textContent = "MP3 Playing ♪";
+                        showToast("กำลังเล่นเพลง MP3 ♪");
+                    } catch (err) {
+                        showToast("ไม่สามารถเล่นไฟล์เสียงนี้ได้ กรุณาตรวจสอบลิงก์ MP3", "error");
+                    }
+                } else {
+                    // Fallback Default Cute Tone.js Music Box
+                    try {
+                        await Tone.start();
+                        if (!synth) {
+                            synth = new Tone.PolySynth(Tone.Synth, {
+                                oscillator: { type: "sine" },
+                                envelope: { attack: 0.05, decay: 0.3, sustain: 0.2, release: 1.2 }
+                            }).toDestination();
+                            changeVolume(vol);
+
+                            const notes = ["C5", "E5", "G5", "B5", "A5", "G5", "E5", "D5"];
+                            let idx = 0;
+                            musicLoop = new Tone.Loop(time => {
+                                synth.triggerAttackRelease(notes[idx % notes.length], "8n", time);
+                                idx++;
+                            }, "4n").start(0);
+                        }
+                        Tone.Transport.start();
+                        isPlayingAudio = true;
+                        icon.className = "fa-solid fa-volume-high text-sm text-[#A88AED]";
+                        status.textContent = "Playing ♪";
+                        showToast("เปิดเสียงเพลงบรรเลงน่ารักๆ แล้ว ♪");
+                    } catch (e) {
+                        showToast("ไม่สามารถเปิดเสียงได้ในขณะนี้", "error");
+                    }
+                }
+            } else {
+                stopAllAudioSources();
+                isPlayingAudio = false;
+                icon.className = "fa-solid fa-volume-xmark text-sm";
+                status.textContent = "Bgm Off";
+            }
+        }
+
+        function changeVolume(val) {
+            const numVal = parseInt(val);
+            // Update Tone.js volume
+            if (synth) {
+                const db = numVal === 0 ? -Infinity : (numVal / 100) * 36 - 40;
+                synth.volume.value = db;
+            }
+            // Update MP3 volume
+            const mp3 = document.getElementById('custom-mp3-player');
+            if (mp3) {
+                mp3.volume = numVal / 100;
+            }
+            // Update YouTube volume
+            if (ytPlayer && typeof ytPlayer.setVolume === 'function') {
+                ytPlayer.setVolume(numVal);
+            }
+        }
+
+        // --- 4. RENDER PROFILE, STORIES & REVIEWS ---
+        function renderAll() {
+            // Update Profile Info
+            document.getElementById('display-shop-name').textContent = shopState.name;
+            document.getElementById('display-shop-bio').textContent = shopState.bio;
+            document.getElementById('shop-cover-img').src = shopState.coverImg;
+            document.getElementById('shop-avatar-img').src = shopState.avatarImg;
+
+            // Count Total Slips across all stories
+            const totalSlips = shopState.stories.reduce((acc, s) => acc + s.slips.length, 0);
+            document.getElementById('total-slips-badge').textContent = totalSlips;
+
+            renderStoriesBar();
+            renderReviews();
+        }
+
+        function renderStoriesBar() {
+            const container = document.getElementById('story-highlights-list');
+            container.innerHTML = '';
+
+            if (shopState.stories.length === 0) {
+                container.innerHTML = `<p class="text-xs text-stone-400 py-3 text-center w-full">ยังไม่มีสตอรี่สลิป กด "+ เพิ่มสตอรี่" เพื่อสร้างได้เลย</p>`;
+                return;
+            }
+
+            shopState.stories.forEach((story, index) => {
+                const thumbImg = story.slips.length > 0 ? story.slips[0].url : story.cover;
+                const item = document.createElement('div');
+                item.className = "flex flex-col items-center gap-1.5 shrink-0 cursor-pointer group";
+                item.onclick = () => openStoryViewer(index);
+
+                item.innerHTML = `
+                    <div class="relative">
+                        <div class="w-16 h-16 rounded-full story-ring-pastel shadow-xs group-hover:scale-105 transition-transform duration-200">
+                            <div class="w-full h-full rounded-full bg-[#FFFEEC] p-0.5">
+                                <img src="${thumbImg}" onerror="this.src='https://placehold.co/200x200/FFFEEC/A88AED?text=SLIP'" 
+                                     class="w-full h-full rounded-full object-cover">
+                            </div>
+                        </div>
+                        <span class="absolute -bottom-1 -right-1 bg-[#A88AED] text-[#FFFEEC] text-[9px] font-bold px-1.5 py-0.5 rounded-full border border-[#FFFEEC]">
+                            ${story.slips.length}/${MAX_SLIPS_PER_STORY}
+                        </span>
+                    </div>
+                    <span class="text-[11px] font-medium text-[#4A3A6B] max-w-[72px] truncate">${story.title}</span>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function renderReviews() {
+            const container = document.getElementById('reviews-list');
+            const searchQuery = document.getElementById('review-search-input').value.toLowerCase().trim();
+            
+            const filtered = shopState.reviews.filter(r => 
+                r.customer.toLowerCase().includes(searchQuery) ||
+                r.item.toLowerCase().includes(searchQuery) ||
+                r.comment.toLowerCase().includes(searchQuery)
+            );
+
+            document.getElementById('review-count-label').textContent = filtered.length;
+            container.innerHTML = '';
+
+            if (filtered.length === 0) {
+                container.innerHTML = `
+                    <div class="bg-white rounded-[24px] p-8 text-center border border-[#A88AED]/25">
+                        <p class="text-sm font-medium text-[#6E5C94]">ไม่พบรีวิวที่ค้นหา 🧸</p>
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(rev => {
+                const stars = '⭐'.repeat(rev.rating || 5);
+                const card = document.createElement('div');
+                card.className = "bg-white rounded-[24px] p-5 shadow-sm border border-[#A88AED]/25 transition hover:shadow-md";
+
+                card.innerHTML = `
+                    <!-- Top Mini Profile Header inside Review Card -->
+                    <div class="flex items-center justify-between bg-[#FFFEEC] rounded-2xl p-3 mb-3 border border-[#A88AED]/25">
+                        <div class="flex items-center gap-2.5">
+                            <div class="w-10 h-10 rounded-full story-ring p-[2px]">
+                                <div class="w-full h-full bg-[#FFFEEC] rounded-full flex items-center justify-center text-xs font-bold text-[#5A4296]">
+                                    ${rev.customer.charAt(0)}
+                                </div>
+                            </div>
+                            <div>
+                                <div class="flex items-center gap-1.5">
+                                    <span class="text-xs font-bold text-[#4A3A6B]">${rev.customer}</span>
+                                    <span class="text-[10px] bg-[#A88AED]/15 text-[#5A4296] px-2 py-0.5 rounded-full font-medium">ยืนยันสั่งซื้อ</span>
+                                </div>
+                                <p class="text-[11px] text-[#8E7DB3]">${rev.date}</p>
+                            </div>
+                        </div>
+                        <span class="bg-[#A88AED] text-[#FFFEEC] text-[10px] font-semibold px-2.5 py-1 rounded-full">
+                            เครดิตแท้ 100%
+                        </span>
+                    </div>
+
+                    <!-- Item Tag -->
+                    <div class="flex items-center gap-1.5 text-xs text-[#6E5C94] mb-2">
+                        <i class="fa-solid fa-bag-shopping text-[#A88AED]"></i>
+                        <span>รายการ: <strong class="text-[#4A3A6B]">${rev.item}</strong></span>
+                        <span class="ml-auto text-[11px]">${stars}</span>
+                    </div>
+
+                    <!-- Review Comment -->
+                    <p class="text-sm text-[#4A3A6B] leading-relaxed mb-3 bg-[#FFFEEC]/80 p-3 rounded-2xl border border-[#A88AED]/15">
+                        "${rev.comment}"
+                    </p>
+
+                    <!-- Optional Slip / Proof Image -->
+                    ${rev.image ? `
+                        <div class="mt-2">
+                            <img src="${rev.image}" onerror="this.style.display='none'" 
+                                 onclick="window.open(this.src, '_blank')"
+                                 class="w-full max-h-60 object-cover rounded-2xl border border-[#A88AED]/25 cursor-pointer hover:opacity-95 transition" 
+                                 alt="Review Proof">
+                        </div>
+                    ` : ''}
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        // --- 5. STORY VIEWER LOGIC ---
+        let currentStoryIndex = 0;
+        let currentSlideIndex = 0;
+
+        function openStoryViewer(storyIdx) {
+            const story = shopState.stories[storyIdx];
+            if (!story || story.slips.length === 0) {
+                showToast("สตอรี่นี้ยังไม่มีรูปสลิป แอดมินสามารถเพิ่มรูปได้ในหน้าตั้งค่า", "error");
+                return;
+            }
+            currentStoryIndex = storyIdx;
+            currentSlideIndex = 0;
+            
+            const modal = document.getElementById('story-viewer-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            updateStorySlideUI();
+        }
+
+        function closeStoryViewer() {
+            const modal = document.getElementById('story-viewer-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function updateStorySlideUI() {
+            const story = shopState.stories[currentStoryIndex];
+            const slide = story.slips[currentSlideIndex];
+
+            document.getElementById('viewer-story-title').textContent = story.title;
+            document.getElementById('viewer-story-cover').src = story.slips[0].url;
+            document.getElementById('viewer-story-counter').textContent = `รูปที่ ${currentSlideIndex + 1} จาก ${story.slips.length} (จุได้สูงสุด 50 รูป)`;
+            document.getElementById('viewer-slip-img').src = slide.url;
+            document.getElementById('viewer-slip-caption').textContent = slide.caption || `เครดิตสลิป ${shopState.name}`;
+
+            // Render segmented progress bars
+            const barsContainer = document.getElementById('story-progress-bars');
+            barsContainer.innerHTML = '';
+            story.slips.forEach((_, idx) => {
+                const bar = document.createElement('div');
+                bar.className = `h-1 flex-1 rounded-full transition-all ${idx <= currentSlideIndex ? 'bg-[#A88AED]' : 'bg-white/30'}`;
+                barsContainer.appendChild(bar);
+            });
+        }
+
+        function nextStorySlide() {
+            const story = shopState.stories[currentStoryIndex];
+            if (currentSlideIndex < story.slips.length - 1) {
+                currentSlideIndex++;
+                updateStorySlideUI();
+            } else if (currentStoryIndex < shopState.stories.length - 1) {
+                // Move to next story highlight if it has slips
+                currentStoryIndex++;
+                currentSlideIndex = 0;
+                if (shopState.stories[currentStoryIndex].slips.length > 0) {
+                    updateStorySlideUI();
+                } else {
+                    closeStoryViewer();
+                }
+            } else {
+                closeStoryViewer();
+            }
+        }
+
+        function prevStorySlide() {
+            if (currentSlideIndex > 0) {
+                currentSlideIndex--;
+                updateStorySlideUI();
+            } else if (currentStoryIndex > 0) {
+                currentStoryIndex--;
+                const prevStory = shopState.stories[currentStoryIndex];
+                if (prevStory.slips.length > 0) {
+                    currentSlideIndex = prevStory.slips.length - 1;
+                    updateStorySlideUI();
+                }
+            }
+        }
+
+        // --- 6. CUSTOMER REVIEW SUBMISSION ---
+        let uploadedReviewImageBase64 = "";
+
+        function openReviewFormModal() {
+            const modal = document.getElementById('review-form-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeReviewFormModal() {
+            const modal = document.getElementById('review-form-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function setRating(val) {
+            document.getElementById('rev-rating').value = val;
+            const btns = document.querySelectorAll('.star-btn');
+            btns.forEach((b, idx) => {
+                if ((val === 5 && idx === 0) || (val === 4 && idx === 1)) {
+                    b.className = "star-btn flex-1 py-2 rounded-xl border border-[#A88AED] bg-[#A88AED]/15 text-xs font-bold text-[#5A4296]";
+                } else {
+                    b.className = "star-btn flex-1 py-2 rounded-xl border border-[#A88AED]/30 bg-white text-xs font-medium text-[#6E5C94]";
+                }
+            });
+        }
+
+        function previewReviewUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                uploadedReviewImageBase64 = e.target.result;
+                document.getElementById('rev-preview-img').src = uploadedReviewImageBase64;
+                document.getElementById('rev-preview-box').classList.remove('hidden');
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function clearReviewImage() {
+            uploadedReviewImageBase64 = "";
+            document.getElementById('rev-image-file').value = "";
+            document.getElementById('rev-preview-box').classList.add('hidden');
+        }
+
+        function submitNewReview(event) {
+            event.preventDefault();
+            const customer = document.getElementById('rev-customer-name').value.trim();
+            const item = document.getElementById('rev-item-name').value.trim();
+            const rating = parseInt(document.getElementById('rev-rating').value);
+            const comment = document.getElementById('rev-comment').value.trim();
+            const urlImg = document.getElementById('rev-image-url').value.trim();
+
+            const finalImage = uploadedReviewImageBase64 || urlImg || "";
+            const newRev = {
+                id: 'rev-' + Date.now(),
+                customer,
+                item,
+                rating,
+                comment,
+                image: finalImage,
+                date: "เมื่อสักครู่นี้"
+            };
+
+            shopState.reviews.unshift(newRev);
+
+            // Reset form
+            event.target.reset();
+            clearReviewImage();
+            closeReviewFormModal();
+            renderAll();
+            showToast("ขอบคุณสำหรับรีวิวน่ารักๆ นะคะ บันทึกเรียบร้อย ✨");
+
+            // ส่งข้อมูลไปเก็บใน Google Sheets
+            postToGoogleSheet({
+                action: "addReview",
+                customer,
+                item,
+                rating,
+                comment,
+                image: finalImage
+            }).then(res => {
+                if (res && res.status === "success") {
+                    newRev.id = res.id;
+                    if (res.image) newRev.image = res.image;
+                    if (res.date) newRev.date = res.date;
+                    renderAll();
+                }
+            });
+        }
+        function showAdminDashboard(tab) {
+            document.getElementById('admin-lock-screen').classList.add('hidden');
+            document.getElementById('admin-dashboard').classList.remove('hidden');
+            
+            // Populate Profile Fields
+            document.getElementById('admin-shop-name').value = shopState.name;
+            document.getElementById('admin-shop-bio').value = shopState.bio;
+            document.getElementById('admin-avatar-url').value = shopState.avatarImg;
+            document.getElementById('admin-cover-url').value = shopState.coverImg;
+            document.getElementById('admin-preview-avatar').src = shopState.avatarImg;
+            document.getElementById('admin-preview-cover').src = shopState.coverImg;
+            document.getElementById('admin-music-url').value = shopState.musicUrl || '';
+            document.getElementById('admin-script-url').value = GOOGLE_SCRIPT_URL || '';
+            updateAdminMusicBadge();
+            updateSheetStatusBadge();
+
+            populateAdminStorySelector();
+            renderAdminReviewsList();
+            switchAdminTab(tab);
+        }
+
+        function updateSheetStatusBadge() {
+            const badge = document.getElementById('sheet-sync-status');
+            if (!badge) return;
+            if (GOOGLE_SCRIPT_URL) {
+                badge.textContent = "เชื่อมต่อ Google Sheet แล้ว ✓";
+                badge.className = "text-[10px] bg-emerald-100 text-emerald-700 px-2 py-0.5 rounded-full font-medium";
+            } else {
+                badge.textContent = "โหมดในเครื่อง";
+                badge.className = "text-[10px] bg-stone-100 text-stone-600 px-2 py-0.5 rounded-full font-medium";
+            }
+        }
+                showToast("อัปโหลดรูปตัวอย่างแล้ว กด 'บันทึกการตั้งค่า' ด้านล่าง");
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function saveAdminProfile() {
+            shopState.name = document.getElementById('admin-shop-name').value.trim() || shopState.name;
+            shopState.bio = document.getElementById('admin-shop-bio').value.trim();
+            
+            const newAvatar = document.getElementById('admin-avatar-url').value.trim();
+            const newCover = document.getElementById('admin-cover-url').value.trim();
+            if (newAvatar) shopState.avatarImg = newAvatar;
+            if (newCover) shopState.coverImg = newCover;
+
+            const newMusicUrl = document.getElementById('admin-music-url').value.trim();
+            const musicChanged = newMusicUrl !== shopState.musicUrl;
+            shopState.musicUrl = newMusicUrl;
+            updateAdminMusicBadge();
+
+            const newScriptUrl = document.getElementById('admin-script-url').value.trim();
+            const scriptChanged = newScriptUrl !== GOOGLE_SCRIPT_URL;
+            GOOGLE_SCRIPT_URL = newScriptUrl;
+            localStorage.setItem("kitkat_gas_url", GOOGLE_SCRIPT_URL);
+            updateSheetStatusBadge();
+
+            if (musicChanged) {
+                stopAllAudioSources();
+                isPlayingAudio = false;
+                document.getElementById('volume-icon').className = "fa-solid fa-volume-xmark text-sm";
+                document.getElementById('music-status').textContent = "Bgm Off";
+                const ytId = extractYouTubeId(newMusicUrl);
+                if (ytId) {
+                    initYouTubePlayer(ytId, false);
+                }
+            }
+
+            renderAll();
+            showToast("กำลังบันทึกการตั้งค่า...");
+
+            if (GOOGLE_SCRIPT_URL) {
+                postToGoogleSheet({
+                    action: "updateProfile",
+                    name: shopState.name,
+                    bio: shopState.bio,
+                    avatarImg: shopState.avatarImg,
+                    coverImg: shopState.coverImg,
+                    musicUrl: shopState.musicUrl
+                }).then(res => {
+                    if (res && res.status === "success") {
+                        if (res.avatarImg) shopState.avatarImg = res.avatarImg;
+                        if (res.coverImg) shopState.coverImg = res.coverImg;
+                        renderAll();
+                        showToast("บันทึกลง Google Sheet เรียบร้อย ✨");
+                    } else if (scriptChanged) {
+                        syncFromGoogleSheet(true);
+                    }
+                });
+            } else {
+                showToast("บันทึกข้อมูลเรียบร้อย ✨");
+            }
+        }
+            }
+
+            renderAll();
+            showToast("บันทึกข้อมูลร้าน รูปปก โปรไฟล์ และเพลงเรียบร้อย ✨");
+        }
+
+        // Admin: Story Management (Create Story + Add up to 50 slips)
+        function populateAdminStorySelector() {
+            const select = document.getElementById('admin-story-selector');
+            const prevVal = select.value;
+            select.innerHTML = '';
+
+            shopState.stories.forEach((s, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                opt.textContent = `${s.title} (${s.slips.length}/${MAX_SLIPS_PER_STORY} รูป)`;
+                select.appendChild(opt);
+            });
+
+            if (prevVal && shopState.stories[prevVal]) {
+                select.value = prevVal;
+            }
+            renderAdminSelectedStorySlips();
+        }
+
+        function createNewStoryCategory() {
+            const titleInput = document.getElementById('new-story-title');
+            const title = titleInput.value.trim();
+            if (!title) {
+                showToast("กรุณาใส่ชื่อสตอรี่ก่อนสร้างนะคะ", "error");
+                return;
+            }
+
+            const newStory = {
+                id: 'story-' + Date.now(),
+                title: title,
+                cover: "https://placehold.co/300x300/FFFEEC/A88AED?text=NEW+STORY",
+                slips: []
+            };
+            shopState.stories.push(newStory);
+
+            titleInput.value = '';
+            populateAdminStorySelector();
+            document.getElementById('admin-story-selector').value = shopState.stories.length - 1;
+            renderAdminSelectedStorySlips();
+            renderAll();
+            showToast(`สร้างสตอรี่ "${title}" เรียบร้อยแล้ว ✨`);
+
+            postToGoogleSheet({
+                action: "createStory",
+                title: title,
+                cover: newStory.cover
+            }).then(res => {
+                if (res && res.status === "success") {
+                    newStory.id = res.id;
+                }
+            });
+        }
+
+        function handleMultiSlipUpload(event) {
+            const files = Array.from(event.target.files);
+            if (files.length === 0) return;
+
+            const idx = document.getElementById('admin-story-selector').value;
+            const story = shopState.stories[idx];
+            if (!story) return;
+
+            const remainingSlots = MAX_SLIPS_PER_STORY - story.slips.length;
+            if (remainingSlots <= 0) {
+                showToast(`สตอรี่นี้เต็มโควต้า ${MAX_SLIPS_PER_STORY} รูปแล้ว กรุณาสร้างสตอรี่ใหม่`, "error");
+                return;
+            }
+
+            const filesToProcess = files.slice(0, remainingSlots);
+            if (files.length > remainingSlots) {
+                showToast(`เพิ่มได้อีกแค่ ${remainingSlots} รูป (จำกัดสตอรี่ละไม่เกิน ${MAX_SLIPS_PER_STORY} รูป)`, "error");
+            }
+
+            let loadedCount = 0;
+            filesToProcess.forEach(file => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const slipObj = {
+                        id: 'slip-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+                        url: e.target.result,
+                        caption: `เครดิตสลิป ${shopState.name} 🧈`
+                    };
+                    story.slips.push(slipObj);
+                    loadedCount++;
+                    if (loadedCount === filesToProcess.length) {
+                        populateAdminStorySelector();
+                        renderAll();
+                        showToast(`เพิ่มรูปสลิปสำเร็จ ${loadedCount} รูป!`);
+                    }
+                    postToGoogleSheet({
+                        action: "addSlip",
+                        storyId: story.id,
+                        url: slipObj.url,
+                        caption: slipObj.caption
+                    }).then(res => {
+                        if (res && res.status === "success") {
+                            slipObj.id = res.id;
+                            if (res.url) slipObj.url = res.url;
+                        }
+                    });
+                };
+                reader.readAsDataURL(file);
+            });
+
+            event.target.value = '';
+        }
+
+        function addSlipByUrl() {
+            const urlInput = document.getElementById('admin-single-slip-url');
+            const url = urlInput.value.trim();
+            if (!url) return;
+
+            const idx = document.getElementById('admin-story-selector').value;
+            const story = shopState.stories[idx];
+            if (!story) return;
+
+            if (story.slips.length >= MAX_SLIPS_PER_STORY) {
+                showToast(`สตอรี่นี้ใส่รูปครบ ${MAX_SLIPS_PER_STORY} รูปแล้ว กรุณาสร้างสตอรี่ใหม่`, "error");
+                return;
+            }
+
+            const slipObj = {
+                id: 'slip-' + Date.now(),
+                url: url,
+                caption: `เครดิตสลิป ${shopState.name} 🧈`
+            };
+            story.slips.push(slipObj);
+
+            urlInput.value = '';
+            populateAdminStorySelector();
+            renderAll();
+            showToast("เพิ่มรูปสลิปเรียบร้อย ✨");
+
+            postToGoogleSheet({
+                action: "addSlip",
+                storyId: story.id,
+                url: url,
+                caption: slipObj.caption
+            }).then(res => {
+                if (res && res.status === "success") {
+                    slipObj.id = res.id;
+                }
+            });
+        }
+
+        function deleteSlipFromStory(storyIdx, slipIdx) {
+            const removed = shopState.stories[storyIdx].slips.splice(slipIdx, 1)[0];
+            populateAdminStorySelector();
+            renderAll();
+            showToast("ลบรูปสลิปออกจากสตอรี่แล้ว");
+
+            if (removed && removed.id) {
+                postToGoogleSheet({ action: "deleteSlip", slipId: removed.id });
+            }
+        }
+
+        function deleteCurrentStoryCategory() {
+            const idx = document.getElementById('admin-story-selector').value;
+            if (shopState.stories.length <= 1) {
+                showToast("ต้องมีสตอรี่อย่างน้อย 1 หมวดหมู่ค่ะ", "error");
+                return;
+            }
+            const removed = shopState.stories.splice(idx, 1)[0];
+            populateAdminStorySelector();
+            renderAll();
+            showToast(`ลบสตอรี่ "${removed.title}" แล้ว`);
+
+            if (removed && removed.id) {
+                postToGoogleSheet({ action: "deleteStory", storyId: removed.id });
+            }
+        }
+                };
+                reader.readAsDataURL(file);
+            });
+
+            event.target.value = '';
+        }
+
+        function addSlipByUrl() {
+            const urlInput = document.getElementById('admin-single-slip-url');
+            const url = urlInput.value.trim();
+            if (!url) return;
+
+            const idx = document.getElementById('admin-story-selector').value;
+            const story = shopState.stories[idx];
+            if (!story) return;
+
+            if (story.slips.length >= MAX_SLIPS_PER_STORY) {
+                showToast(`สตอรี่นี้ใส่รูปครบ ${MAX_SLIPS_PER_STORY} รูปแล้ว กรุณาสร้างสตอรี่ใหม่`, "error");
+                return;
+            }
+
+            story.slips.push({
+                url: url,
+                caption: `เครดิตสลิป ${shopState.name} 🧈`
+            });
+
+            urlInput.value = '';
+            populateAdminStorySelector();
+            renderAll();
+            showToast("เพิ่มรูปสลิปเรียบร้อย ✨");
+        }
+
+        function deleteSlipFromStory(storyIdx, slipIdx) {
+            shopState.stories[storyIdx].slips.splice(slipIdx, 1);
+            populateAdminStorySelector();
+            renderAll();
+            showToast("ลบรูปสลิปออกจากสตอรี่แล้ว");
+        }
+
+        function deleteCurrentStoryCategory() {
+            const idx = document.getElementById('admin-story-selector').value;
+            if (shopState.stories.length <= 1) {
+                showToast("ต้องมีสตอรี่อย่างน้อย 1 หมวดหมู่ค่ะ", "error");
+                return;
+            }
+            const removed = shopState.stories.splice(idx, 1);
+            populateAdminStorySelector();
+            renderAll();
+            showToast(`ลบสตอรี่ "${removed[0].title}" แล้ว`);
+        }
+
+        // Admin: View & Delete Reviews
+        function renderAdminReviewsList() {
+            const list = document.getElementById('admin-reviews-list');
+            document.getElementById('admin-rev-count').textContent = shopState.reviews.length;
+            list.innerHTML = '';
+
+            if (shopState.reviews.length === 0) {
+                list.innerHTML = `<p class="text-xs text-stone-400 text-center py-6">ไม่มีรีวิวในระบบ</p>`;
+                return;
+            }
+
+            shopState.reviews.forEach(rev => {
+                const row = document.createElement('div');
+                row.className = "bg-white border border-[#A88AED]/30 rounded-2xl p-3 flex items-start justify-between gap-3";
+                row.innerHTML = `
+                    <div class="flex-1 min-w-0">
+                        <div class="flex items-center gap-2 mb-0.5">
+                            <span class="text-xs font-bold text-[#4A3A6B] truncate">${rev.customer}</span>
+                            <span class="text-[10px] text-[#5A4296] bg-[#A88AED]/15 px-2 py-0.5 rounded-full">${rev.item}</span>
+                        </div>
+                        <p class="text-xs text-[#6E5C94] line-clamp-2">"${rev.comment}"</p>
+                        <span class="text-[10px] text-[#8E7DB3]">${rev.date}</span>
+                    </div>
+                    <button onclick="deleteReviewById('${rev.id}')" 
+                            class="shrink-0 bg-red-100 hover:bg-red-500 text-red-600 hover:text-white px-3 py-1.5 rounded-xl text-xs font-semibold transition flex items-center gap-1">
+                        <i class="fa-solid fa-trash-can"></i> ลบ
+                    </button>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        function deleteReviewById(id) {
+            shopState.reviews = shopState.reviews.filter(r => r.id !== id);
+            renderAdminReviewsList();
+            renderAll();
+            showToast("ลบรีวิวเรียบร้อยแล้ว 🗑️");
+
+            postToGoogleSheet({ action: "deleteReview", id: id });
+        }
+
+        // --- 9. GOOGLE SHEETS SYNC HELPERS ---
+        async function postToGoogleSheet(payload) {
+            if (!GOOGLE_SCRIPT_URL) return null;
+            try {
+                const response = await fetch(GOOGLE_SCRIPT_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "text/plain;charset=utf-8" },
+                    body: JSON.stringify(payload)
+                });
+                return await response.json();
+            } catch (err) {
+                console.error("Google Sheet POST Error:", err);
+                return null;
+            }
+        }
+
+        async function syncFromGoogleSheet(notify = false) {
+            if (!GOOGLE_SCRIPT_URL) return;
+            try {
+                if (notify) showToast("กำลังซิงค์ข้อมูลจาก Google Sheet...");
+                const res = await fetch(GOOGLE_SCRIPT_URL);
+                const json = await res.json();
+                if (json.status === "success" && json.data) {
+                    shopState = {
+                        ...shopState,
+                        ...json.data
+                    };
+                    renderAll();
+                    if (isAdminUnlocked) {
+                        populateAdminStorySelector();
+                        renderAdminReviewsList();
+                    }
+                    if (notify) showToast("ซิงค์ข้อมูลจาก Google Sheet สำเร็จ ✨");
+                }
+            } catch (err) {
+                console.error("Google Sheet GET Error:", err);
+                if (notify) showToast("ไม่สามารถเชื่อมต่อ Google Sheet ได้ กรุณาตรวจสอบ URL", "error");
+            }
+        }
+
+        // --- 10. UTILITY FUNCTIONS ---
+        function showShopNotice() {
+            const modal = document.getElementById('notice-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        // Initialize App on Load
+        window.onload = function() {
+            renderAll();
+            if (GOOGLE_SCRIPT_URL) {
+                syncFromGoogleSheet(false);
+            }
+        };
+    </script>
+</body>
+</html>
